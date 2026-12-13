@@ -1,0 +1,6 @@
+SELECT [System.Id], [System.Title], [System.State]
+FROM WorkItems
+WHERE [System.TeamProject] = @Project
+  AND [System.WorkItemType] = 'User Story'
+  AND [System.State] NOT IN ('Closed', 'Removed')
+ORDER BY [System.Id] DESC
