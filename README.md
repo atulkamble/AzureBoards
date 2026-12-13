@@ -2,6 +2,8 @@
 
 **Azure Boards** is the Azure DevOps service for tracking work from a product idea to the code that delivers it. In this lab, a storekeeper sees **Low stock** when inventory falls below five units.
 
+**Lab project** · [cloudnautic/project](https://dev.azure.com/cloudnautic/project) · [Work Items](https://dev.azure.com/cloudnautic/project/_workitems) · [Backlogs](https://dev.azure.com/cloudnautic/project/_backlogs) · [Sprints](https://dev.azure.com/cloudnautic/project/_sprints) · [Queries](https://dev.azure.com/cloudnautic/project/_queries)
+
 ## 1. Agile planning
 
 **Agile** teams deliver small changes, review the result and adjust priorities. A **backlog** is the ordered list of work the team may take on.
@@ -22,7 +24,7 @@ flowchart LR
 
 ## 2. Create the work item hierarchy
 
-Use **Azure DevOps Services** with the **Agile** process. For a new project, select **New project → Advanced → Work item process → Agile**. The Scrum process calls a User Story a *Product Backlog Item*.
+Before creating items, check that **project** supports the **Agile** work item types below. The Scrum process calls a User Story a *Product Backlog Item*.
 
 | Work item | Definition | Lab example |
 |---|---|---|
@@ -47,15 +49,22 @@ assert not show_low_stock(5)
 
 Choose one creation method. In the portal, open **Boards → Work Items → New Work Item**, create the Epic, then use **Add link → New item → Child** to add each successive level in the table.
 
-For Bash, install Git and Azure CLI and use an account that can create and edit work items. Replace the organization URL and project name below.
+For Bash, install Git and Azure CLI and use an account that can create and edit work items. The script defaults to `cloudnautic/project`. Set both `ORG` and `PROJECT` to use another project.
 
 ```bash
 git clone https://github.com/atulkamble/AzureBoards.git
 cd AzureBoards
 az login
 az extension add --name azure-devops
-export ORG="https://dev.azure.com/your-organization"
-export PROJECT="InventoryLab"
+export ORG="https://dev.azure.com/cloudnautic"
+export PROJECT="project"
+az devops project show --org "$ORG" --project "$PROJECT" --query name -o tsv
+bash lab.sh query
+```
+
+Confirm the command prints `project`. The next block creates four real work items in **cloudnautic/project** and lists open stories.
+
+```bash
 bash lab.sh create
 bash lab.sh query
 ```
@@ -132,7 +141,7 @@ Test with a fresh story and task on the same team. Move the task from New to Act
 
 **Traceability** lets a reviewer follow a requirement to its code and back.
 
-1. In **Project settings → Boards → GitHub connections**, connect the relevant GitHub repository with administrator approval.
+1. In **Project settings → Boards → GitHub connections**, connect [atulkamble/AzureBoards](https://github.com/atulkamble/AzureBoards) with administrator approval.
 2. In a pull request description, replace `123` with the actual Azure Boards story ID.
 
 ```text
