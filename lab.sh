@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "${ORG:?Set ORG to your Azure DevOps organization URL}"
-: "${PROJECT:?Set PROJECT to an Agile project name}"
+ORG="${ORG:-https://dev.azure.com/cloudnautic}"
+PROJECT="${PROJECT:-project}"
 base=(--org "$ORG" --project "$PROJECT" --detect false)
 
 case "${1:-}" in
