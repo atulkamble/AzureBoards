@@ -1,164 +1,203 @@
-# Azure Boards | Plan and deliver a stock alert
+# Azure Boards Lab — Basic, Agile and Scrum
 
-**Azure Boards** is the Azure DevOps service for tracking work from a product idea to the code that delivers it. In this lab, a storekeeper sees **Low stock** when inventory falls below five units.
+Create and track a stock-alert feature using Azure Boards and the Azure CLI. **This repository defaults to** [cloudnautic/project](https://dev.azure.com/cloudnautic/project), **which was verified as a Basic process project on 19 December 2026.** The script detects your actual process each run.
 
-**Lab project** · [cloudnautic/project](https://dev.azure.com/cloudnautic/project) · [Work Items](https://dev.azure.com/cloudnautic/project/_workitems) · [Backlogs](https://dev.azure.com/cloudnautic/project/_backlogs) · [Sprints](https://dev.azure.com/cloudnautic/project/_sprints) · [Queries](https://dev.azure.com/cloudnautic/project/_queries)
+[Work Items](https://dev.azure.com/cloudnautic/project/_workitems) · [Backlogs](https://dev.azure.com/cloudnautic/project/_backlogs) · [Sprints](https://dev.azure.com/cloudnautic/project/_sprints) · [Queries](https://dev.azure.com/cloudnautic/project/_queries) · [Process settings](https://dev.azure.com/cloudnautic/_settings/process)
 
-## 1. Agile planning
+## 1. What is Azure Boards?
 
-**Agile** teams deliver small changes, review the result and adjust priorities. A **backlog** is the ordered list of work the team may take on.
+Azure Boards tracks requirements, issues and tasks from planning through delivery.
 
-| Approach | How work moves | Example |
-|---|---|---|
-| Scrum | Plan a sprint around a goal, then review and improve | Deliver the badge in a two-week sprint |
-| Kanban | Pull work when capacity opens and limit work in progress (WIP) | If both development slots are full, finish a card before taking another |
+| Term | Meaning | Lab example |
+| --- | --- | --- |
+| Epic | Large business goal | Inventory management |
+| Feature | Capability under an epic (Agile/Scrum) | Stock alerts |
+| Issue / User Story / Product Backlog Item | Backlog work, depending on process | Flag stock below 5 units |
+| Task | Small implementation activity | Implement the stock badge |
+| Backlog | Prioritized list of work | Stock-alert work |
+| Sprint | Fixed planning period | Sprint 1 |
+| Kanban | Visualize flow and limit work in progress | New → Active → Done |
 
-Example Kanban board with a review step and a failed test:
+### Supported hierarchies
+
+| Project process | Work item hierarchy | Backlog item |
+| --- | --- | --- |
+| **Basic (current project)** | **Epic → Issue → Task** | Issue |
+| Agile | Epic → Feature → User Story → Task | User Story |
+| Scrum | Epic → Feature → Product Backlog Item → Task | Product Backlog Item |
 
 ```mermaid
-flowchart LR
-  A[Ready] --> B["Development · WIP 2"] --> C[Review]
-  C -->|Tests pass| D[Done]
-  C -->|Warning appears at 5| B
+flowchart TB
+  A[Epic: Inventory management]
+  A --> B[Basic: Issue]
+  B --> C[Task: Implement stock badge]
+  A --> D[Agile / Scrum: Feature]
+  D --> E[User Story / Product Backlog Item]
+  E --> F[Task: Implement stock badge]
 ```
 
-## 2. Create the work item hierarchy
-
-Before creating items, check that **project** supports the **Agile** work item types below. The Scrum process calls a User Story a *Product Backlog Item*.
-
-| Work item | Definition | Lab example |
-|---|---|---|
-| Epic | Large business objective | Inventory management |
-| Feature | Capability that supports the epic | Stock alerts |
-| User Story | Outcome a user needs | Flag stock below 5 units · 3 points |
-| Task | Implementation step | Implement the stock badge · 2 hours remaining |
-
-**Story** — As a storekeeper, I want low-stock warnings so I can reorder in time.
-
-**Acceptance criteria** — At 4 units, show the badge. At 5 units, hide it. Testing both values catches an incorrect `<= 5` comparison.
+The rule is **low stock when quantity < 5**: quantity 4 displays the warning; quantity 5 does not.
 
 ```python
-def show_low_stock(quantity):
+def low_stock(quantity):
     return quantity < 5
 
-assert show_low_stock(4)
-assert not show_low_stock(5)
+assert low_stock(4)
+assert not low_stock(5)
 ```
 
-### Hands-on setup
+## 2. Prepare your Mac
 
-Choose one creation method. In the portal, open **Boards → Work Items → New Work Item**, create the Epic, then use **Add link → New item → Child** to add each successive level in the table.
-
-For Bash, install Git and Azure CLI and use an account that can create and edit work items. The script defaults to `cloudnautic/project`. Set both `ORG` and `PROJECT` to use another project.
+Install Git and the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-macos). Your Azure DevOps account needs project access and permission to create/edit work items.
 
 ```bash
 git clone https://github.com/atulkamble/AzureBoards.git
 cd AzureBoards
 az login
-az extension add --name azure-devops
+az extension add --name azure-devops --upgrade
 export ORG="https://dev.azure.com/cloudnautic"
 export PROJECT="project"
 az devops project show --org "$ORG" --project "$PROJECT" --query name -o tsv
-bash lab.sh query
 ```
 
-Confirm the command prints `project`. The next block creates four real work items in **cloudnautic/project** and lists open stories.
+If Azure CLI authentication cannot access Azure DevOps, sign in using `az devops login --org "$ORG"` and a securely supplied PAT with Work Items read/write scope. Never paste or commit a PAT into this repository.
+
+### Verify project process
 
 ```bash
+az devops project show --org "$ORG" --project "$PROJECT" \
+  --query capabilities.processTemplate -o json
+
+az devops invoke --org "$ORG" --area wit --resource workitemtypes \
+  --route-parameters project="$PROJECT" --api-version 7.1 \
+  --query "value[].name" -o table
+
+bash lab.sh check
+```
+
+For the current project, the process response contains `"templateName": "Basic"`. Available types include `Epic`, `Issue` and `Task`; **Feature and User Story are not available**.
+
+## 3. Run the lab
+
+```bash
+# Read-only check first — safe to run repeatedly
+bash lab.sh check
+
+# Creates THREE items for Basic or FOUR for Agile/Scrum
 bash lab.sh create
+
+# Read-only query of active Issue/User Story/PBI items
 bash lab.sh query
+
+# Show help
+bash lab.sh help
 ```
 
-[lab.sh](lab.sh) prints four generated IDs and creates three parent links. **Each create run adds another set.** If a run stops, inspect the printed IDs before retrying. The query is read-only.
+You may also run `chmod +x lab.sh` followed by `./lab.sh check`, `./lab.sh create` and `./lab.sh query`.
 
-**Verify** — Open the story's **Links** tab. Its parent should be *Stock alerts* and its child should be *Implement the stock badge*.
+**Important:** Every `create` run creates a new hierarchy (no automatic reuse or rollback). Note the IDs printed on screen. If it fails partway through, inspect existing IDs before rerunning. `check` and `query` do not create work items. The script validates required types *before* creating anything.
 
-## 3. Plan Sprint 1
+For a different project: `ORG=https://dev.azure.com/anotherorg PROJECT=anotherproject bash lab.sh check`.
 
-1. In **Project settings → Boards → Project configuration → Iterations**, create or edit Sprint 1 and set its dates, for example 4–15 January 2027.
-2. In **Team configuration → Iterations**, select that sprint for the team.
-3. Open **Boards → Backlogs → Stories**, enable the **Planning** pane and drag the story to Sprint 1. Check that its task has the same Iteration Path.
-4. Open **Boards → Sprints → Sprint 1 → Capacity**. Set available hours and days off. Assign the task on the **Taskboard** and update Remaining Work daily.
+### Verify created work items
 
-**Capacity example** — Two developers × 10 working days × 6 available hours = **120 hours** before leave. Estimate stories in points and track task effort in hours.
-
-## 4. Build a dashboard
-
-Open **Overview → Dashboards → New Dashboard → Edit → Add a widget**. Add the widgets below, configure the team and save.
-
-| Widget | What it tells you | Example reading |
-|---|---|---|
-| Velocity | Story points completed per sprint | 8, 10 and 12 completed points average **10** per sprint |
-| Sprint Burndown | Work left over time | With Remaining Work selected, 20 → 14 hours means a net drop of **6 hours** |
-
-These figures illustrate a larger backlog. A new project needs sprint history for a meaningful velocity trend.
-
-## 5. Queries and filters
-
-A **query** saves reusable criteria. A **filter** narrows the current view.
-
-1. Go to **Boards → Queries → New query**. Choose **Flat list of work items**.
-2. Set **Work Item Type = User Story** and **State Not In Closed, Removed**. Select **Run query → Save as → My Queries → Open stories**.
-3. On the board, use the filter icon to narrow cards by **Assigned To** or **Tags**.
-
-[open-stories.wiql](open-stories.wiql) uses Work Item Query Language (WIQL). Run it from the repository folder with the variables from step 2.
+Open [Boards → Work Items](https://dev.azure.com/cloudnautic/project/_workitems). Open the Issue, User Story or PBI and inspect **Links**. Its parent should be the Epic (Basic) or Feature (Agile/Scrum); the Task should be a child.
 
 ```bash
-az boards query --org "$ORG" --project "$PROJECT" \
-  --wiql "$(cat open-stories.wiql)" -o table
+# Replace ID with an actual work item number printed by the create command
+az boards work-item show --org "$ORG" --id 25 -o table
+
+# Inspect the links on a work item
+az boards work-item relation list --org "$ORG" --id 25 -o table
 ```
 
-**Expected result** — The new story appears alongside other open stories in the project. Close it and rerun the query to verify it disappears.
+The ID 25 above was an Epic created during the earlier failed run, **not** an example of a newly successful full hierarchy.
 
-## 6. Delivery Plans
+## 4. Troubleshooting: VS402323 Feature does not exist
 
-A **Delivery Plan** shows scheduled work across team backlogs on one timeline.
+Original failure after running `./lab.sh create`:
 
-1. Open **Boards → Delivery Plans → New plan**. Name it *Inventory release* and add the team's Stories backlog.
-2. For a cross-team example, add an API team's backlog and a dated story called *Return stock count*.
-3. On the badge story, add *Return stock count* as a **Predecessor**. Save and check dependency lines on the plan.
+```text
+Epic #25 Inventory management
+ERROR: VS402323: Work item type Feature does not exist in project ... or you do not have permission to access it.
+```
+
+**Cause:** The old script always created `Epic → Feature → User Story → Task`, but the actual project uses **Basic**. Its available types are `Epic`, `Issue` and `Task`. A second attempt created Epic **#26** and stopped for the same reason.
+
+**Fix:** The updated `lab.sh` automatically selects `Epic → Issue → Task` for Basic and validates the work item types. **Do not change the project to Agile merely to make the script run.** Use a separate Agile training project if the four-level hierarchy is needed.
+
+### Check partial items before cleanup
+
+```bash
+az boards work-item show --org "$ORG" --id 25 -o table
+az boards work-item show --org "$ORG" --id 26 -o table
+```
+
+Only if these are still unwanted, unlinked lab Epics, **manually** delete them. Deletion is not performed by this script:
+
+```bash
+az boards work-item delete --org "$ORG" --id 25 --yes
+az boards work-item delete --org "$ORG" --id 26 --yes
+```
+
+Do not run the deletion commands if the Epics are being used. The script does **not** change the Azure DevOps process, delete work items or reuse old Epics.
+
+### Other errors
+
+| Symptom | What to do |
+| --- | --- |
+| `./lab.sh` prints help | Run `./lab.sh check`, `create` or `query` |
+| `az: command not found` | Install Azure CLI |
+| `az boards` is missing | `az extension add --name azure-devops --upgrade` |
+| Cannot access project | Check `az login`, `ORG`, `PROJECT` and project permissions |
+| Type unavailable | Check `bash lab.sh check` and actual work item types |
+| Duplicate Epics | Avoid retrying `create` blindly; inspect the IDs printed on the failed run |
+| Query returns no items | Check whether backlog items are completed, or whether you're viewing the intended project |
+
+## 5. Plan Sprint 1
+
+1. In **Project settings → Project configuration → Iterations**, configure a Sprint 1 date range.
+2. In **Project settings → Team configuration → Iterations**, select Sprint 1 for the team.
+3. Open **Boards → Backlogs** (Issues backlog for Basic, Stories for Agile, backlog items for Scrum). Move the work item into Sprint 1 using the planning pane or edit its Iteration Path.
+4. Open **Boards → Sprints → Taskboard**, assign the Task, set remaining hours and update status.
+
+**Capacity example:** 2 developers × 10 days × 6 productive hours/day = 120 available hours before holidays and time off. Task hours and story points are different measures; Basic may not use Story Points.
+
+## 6. Queries, dashboards and delivery plans
+
+- **Query:** `bash lab.sh query` reads [open-stories.wiql](open-stories.wiql) and substitutes the correct backlog type. In the portal go to **Boards → Queries → New query**, choose the appropriate work item type, run and save.
+- **Dashboard:** Open **Overview → Dashboards**, create a dashboard and add a Sprint Burndown or query-based widget. Velocity needs enough completed sprint history to be meaningful.
+- **Delivery Plans:** Open **Boards → Delivery Plans**, create a plan, select the team's backlog and inspect schedule/dependencies. Availability can depend on installed features and project configuration.
 
 ```mermaid
 flowchart LR
-  A["API team · Return stock count"] -->|Must finish first| B["Web team · Show badge"]
-  B --> C["Verify 4 and 5 units"]
+  A[Ready] --> B[Development]
+  B --> C[Review]
+  C -->|Tests pass| D[Done]
+  C -->|Tests fail| B
 ```
 
-**Remember** — Parent/Child describes scope. Predecessor/Successor describes sequence. If the API finishes after the badge is due, review the dates with both teams.
+**Kanban:** A work-in-progress limit helps prevent too many cards from being worked on at once. **Burndown:** Shows work remaining during the sprint. **Velocity:** Measures work completed per sprint across iterations.
 
-## 7. Automation rules
+## 7. Traceability with GitHub
 
-A **rule** updates a parent when its children change state. A team administrator can open **Boards → Backlogs → Configure team settings → Rules**, choose the Stories backlog and save these rules.
+1. Connect the repo in **Project settings → GitHub connections** if you have permission.
+2. Use the actual Azure Boards work item ID in a commit or pull request description, e.g., `AB#27` (replace with your real Issue/Story/PBI ID).
+3. Open that work item's Development/Links section to check the association.
 
-| Trigger | Parent action |
-|---|---|
-| Any new task starts | Move the story to Active |
-| All tasks finish | Move the story to Closed |
+**Remember:** Parent/Child describes hierarchy; Predecessor/Successor describes dependency; Area Path describes ownership; Iteration Path describes sprint scheduling.
 
-Test with a fresh story and task on the same team. Move the task from New to Active and then Closed on the **Sprint Taskboard**. Check the parent after each move. Changes from query results or individual work item forms do not trigger these rules.
+## 8. Practical checklist
 
-## 8. Traceability with GitHub
+- [ ] Confirm the project process with `bash lab.sh check`.
+- [ ] Verify correct Azure DevOps organization and project.
+- [ ] Run `bash lab.sh create` **once** and record all generated IDs.
+- [ ] Verify parent-child links in Azure Boards.
+- [ ] Run `bash lab.sh query` and save a portal query.
+- [ ] Assign work to a sprint and track the task.
+- [ ] Add a dashboard and connect work items to GitHub.
+- [ ] Clean up only your own unused lab work items after verification.
 
-**Traceability** lets a reviewer follow a requirement to its code and back.
+## Microsoft Learn
 
-1. In **Project settings → Boards → GitHub connections**, connect [atulkamble/AzureBoards](https://github.com/atulkamble/AzureBoards) with administrator approval.
-2. In a pull request description, replace `123` with the actual Azure Boards story ID.
-
-```text
-AB#123
-Show the low-stock badge below five units.
-Verified that 4 shows the badge and 5 hides it.
-```
-
-3. Open the story's **Development** section and follow the pull request link. Use the Azure Boards ID even when the GitHub PR has a different number.
-
-## Points to remember
-
-- **Area Path** identifies the product area used for team ownership. **Iteration Path** schedules the work.
-- **Velocity** helps forecast future sprints. **Burndown** helps inspect the current sprint.
-- **WIP limits** signal bottlenecks. A full column is a reason to help finish existing work.
-- **Acceptance criteria** define what to verify before closing a story.
-
-### Microsoft Learn
-
-[Azure Boards](https://learn.microsoft.com/en-us/azure/devops/boards/) · [CLI](https://learn.microsoft.com/en-us/cli/azure/boards/work-item) · [Automation rules](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/automate-work-item-state-transitions) · [GitHub links](https://learn.microsoft.com/en-us/azure/devops/boards/github/link-to-from-github)
+[Azure Boards documentation](https://learn.microsoft.com/en-us/azure/devops/boards/) · [Work items & processes](https://learn.microsoft.com/en-us/azure/devops/boards/work-items/about-work-items) · [Azure DevOps CLI](https://learn.microsoft.com/en-us/azure/devops/cli/) · [Work item CLI](https://learn.microsoft.com/en-us/cli/azure/boards/work-item) · [Work item links](https://learn.microsoft.com/en-us/cli/azure/boards/work-item/relation)
