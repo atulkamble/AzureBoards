@@ -290,3 +290,81 @@ bash -x lab.sh query
 ```
 
 No live Azure Boards mutations are performed by GitHub CI. Run the commands locally using your authorized Azure CLI session.
+
+## 10. Numbered execution sequence (existing Basic project)
+
+Run from your Mac with an authorized Azure CLI session. Do not run create again if Epic 30 already exists.
+
+```bash
+git pull origin main
+export ORG=https://dev.azure.com/cloudnautic
+export PROJECT=project
+az extension add --name azure-devops --upgrade
+bash lab.sh check
+bash operations.sh list
+bash operations.sh open
+bash operations.sh show 30
+bash operations.sh show 31
+bash operations.sh show 32
+bash operations.sh links 31
+bash lab.sh query
+python3 inventory.py --stock 10 --sell 2
+python3 inventory.py --stock 6 --sell 1
+python3 inventory.py --stock 5 --sell 1
+python3 -m unittest -v
+bash -n lab.sh
+bash -n operations.sh
+```
+
+After checking that the five additional Issues do not already exist, run once:
+
+```bash
+bash operations.sh seed 30
+bash operations.sh list
+bash operations.sh start 32
+bash operations.sh tag 32 'Inventory; Lab'
+bash operations.sh comment 32 'Inventory implementation and unit tests reviewed'
+# Replace with a real project member before running:
+# bash operations.sh assign 32 YOUR_EMAIL
+# After verifying acceptance criteria:
+bash operations.sh finish 32
+bash operations.sh show 32
+```
+
+### Direct Azure CLI equivalents (Basic)
+
+```bash
+az boards work-item show --org "$ORG" --id 31 -o json
+az boards work-item relation list --org "$ORG" --id 31 -o json
+az boards work-item update --org "$ORG" --id 31 --state Doing
+az boards work-item update --org "$ORG" --id 31 --description 'Show warning below five units; hide at five.'
+az boards work-item update --org "$ORG" --id 31 --discussion 'Acceptance criteria reviewed'
+az boards work-item update --org "$ORG" --id 31 --fields 'System.Tags=Inventory; Lab'
+# Only after all required work is complete:
+# az boards work-item update --org "$ORG" --id 31 --state Done
+```
+
+### Portal exercise checklist
+
+| Step | Portal | Action | Verification |
+| --- | --- | --- | --- |
+| 1 | Boards > Work Items | Inspect Epic 30, Issue 31, Task 32 | Correct types and titles |
+| 2 | Boards > Backlogs | Prioritize Issues | Parent hierarchy visible |
+| 3 | Boards > Boards | Move Issue to Doing | State updated |
+| 4 | Project settings > Iterations | Create sprint and select it for team | Sprint visible |
+| 5 | Work item form | Set Iteration Path and Assigned To | Correct sprint and owner |
+| 6 | Boards > Sprints | Move Task to Doing | Taskboard updated |
+| 7 | Project settings > GitHub connections | Connect repository | Connection visible |
+| 8 | GitHub | Create branch, commit real change, PR with AB#31 | CI passes and work item linked |
+| 9 | Boards > Sprints | Complete Task after tests | Done |
+| 10 | Boards > Boards | Complete Issue after acceptance | Done |
+| 11 | Boards > Queries | Save open Issues query | Completed items excluded |
+| 12 | Overview > Dashboards | Add query chart and burndown | Progress visible |
+| 13 | Boards > Delivery Plans | Add team backlog and dependencies | Timeline visible |
+
+### Verification record
+
+- User-confirmed live Azure Boards creation: Epic 30, Issue 31, Task 32 (Basic).
+- GitHub Actions push run [50479731477](https://github.com/atulkamble/AzureBoards/actions/runs/50479731477): completed successfully for commit d907b83.
+- Additional Azure Boards operations require an authenticated Azure DevOps session; they are not claimed as executed by GitHub Actions.
+- Cleanup is optional and must target only verified disposable items. Do not delete the working hierarchy.
