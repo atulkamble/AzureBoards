@@ -12,6 +12,12 @@ For each lesson, read the definition, follow the portal or CLI instructions, and
 
 ## 1. Understand Azure Boards
 
+### In simple words
+
+Think of Azure Boards as a shared digital to-do list for a software team. Everyone can see what needs to be done, who is doing it and what is finished.
+
+**Practical example:** A shop needs an inventory application. The team uses Boards to track its development, not to run the shop application.
+
 ### Theory — points to remember
 
 - Azure Boards supports Agile project planning and work tracking; it does not build or deploy applications.
@@ -64,7 +70,7 @@ flowchart LR
   B --> D[Queries and dashboards]
 ```
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run after installing the relevant prerequisite in Step 3; otherwise defer this check.
 
@@ -73,6 +79,12 @@ az version
 ```
 
 ## 2. Understand the project requirement
+
+### In simple words
+
+Imagine a shopkeeper who wants a warning when fewer than five products remain. We turn that request into small pieces of work.
+
+**Practical example:** If four products remain, show a warning. If five remain, do not show it.
 
 ### Theory — points to remember
 
@@ -108,7 +120,7 @@ flowchart TD
  G --> M[Task: Automate tests]
 ```
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run after installing the relevant prerequisite in Step 3; otherwise defer this check.
 
@@ -117,6 +129,12 @@ python3 --version
 ```
 
 ## 3. Set up the environment
+
+### In simple words
+
+First prepare your workspace. An organization is like a company, a project is like a department's workspace, and a team is the group doing the work.
+
+**Practical example:** Use an existing project or create a separate practice project. Install tools and sign in before running Azure commands.
 
 ### Theory — points to remember
 
@@ -205,7 +223,7 @@ az devops project list --org "$ORG" --query 'value[].name' -o table
 az devops team list --org "$ORG" --project "$PROJECT" -o table
 ```
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -214,6 +232,12 @@ az devops project show --org "$ORG" --project "$PROJECT" --query name -o tsv
 ```
 
 ## 4. Verify the project process
+
+### In simple words
+
+A process is a rulebook that decides what kinds of work you can create and how you track progress.
+
+**Practical example:** This lab uses Basic because it has only three main levels: Epic, Issue and Task.
 
 ### Theory — points to remember
 
@@ -233,7 +257,7 @@ bash lab.sh check
 
 Expected: Basic; Epic → Issue → Task. The script also supports standard Agile and Scrum.
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -242,6 +266,12 @@ bash lab.sh check
 ```
 
 ## 5. Create and inspect the hierarchy
+
+### In simple words
+
+An Epic is the big goal, an Issue is one requirement, and a Task is a small action needed to finish that requirement.
+
+**Practical example:** Create the parent first, then its children. Write down the IDs returned by Azure; they are like ticket numbers.
 
 ### Theory — points to remember
 
@@ -315,7 +345,7 @@ az boards work-item show --org "$ORG" --id 31 --query 'fields."System.Title"' -o
 az boards work-item relation list --org "$ORG" --id 31 -o json
 ```
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -325,6 +355,12 @@ bash operations.sh links 31
 ```
 
 ## 6. Build and prioritize the backlog
+
+### In simple words
+
+The backlog is your waiting list of work. Put important work near the top and break large requests into manageable tasks.
+
+**Practical example:** For the shop, stock alerts, sales and reporting are separate requirements.
 
 ### Theory — points to remember
 
@@ -369,7 +405,7 @@ flowchart LR
 | Reporting | Generate report | Current stock displayed |
 | Testing | Automate tests | All tests pass |
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -379,6 +415,12 @@ bash operations.sh open
 ```
 
 ## 7. Plan Sprint 1
+
+### In simple words
+
+A sprint is a short period in which the team agrees to finish selected work.
+
+**Practical example:** Choose dates, check how much time people have, and assign only the work they can reasonably finish.
 
 ### Theory — points to remember
 
@@ -435,7 +477,7 @@ az devops team list --org "$ORG" --project "$PROJECT" -o table
 | Capacity | 120 hours before leave (example) |
 | Deliverable | Inventory alert and tests |
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -445,6 +487,12 @@ az boards work-item show --org "$ORG" --id 31 --query 'fields."System.IterationP
 ```
 
 ## 8. Assign and start work
+
+### In simple words
+
+Move a work item from To Do to Doing when someone starts it, and to Done when the work is verified.
+
+**Practical example:** Assigning a task tells everyone who is responsible. Comments explain progress; tags make items easier to find.
 
 ### Theory — points to remember
 
@@ -498,7 +546,7 @@ az boards work-item show --org "$ORG" --id 32 --query 'fields."System.State"' -o
 | Doing | In progress | Implement and test |
 | Done | Completed | Verify acceptance |
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -507,6 +555,12 @@ bash operations.sh show 32
 ```
 
 ## 9. Connect GitHub and develop
+
+### In simple words
+
+Boards tells us what to build; GitHub stores the code that we build. A branch lets us make changes without immediately changing the main version.
+
+**Practical example:** Use the actual work item ID in the AB reference so the team can find the reason for a code change.
 
 ### Theory — points to remember
 
@@ -559,7 +613,7 @@ flowchart LR
   T[Unit tests] -. Validate .-> I
 ```
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -569,6 +623,12 @@ python3 inventory.py --stock 5 --sell 1
 ```
 
 ## 10. Test, review and merge
+
+### In simple words
+
+Tests check whether the program behaves as expected. A pull request lets someone review changes before they enter main.
+
+**Practical example:** Run the inventory tests locally, push a real change and check the automated test result before merging.
 
 ### Theory — points to remember
 
@@ -639,7 +699,7 @@ bash -n operations.sh
 git log -5 --oneline
 ```
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -651,6 +711,12 @@ git log -1 --oneline
 ```
 
 ## 11. Complete work
+
+### In simple words
+
+Finishing a task means its implementation has been checked. Finishing an Issue means its requirement has been satisfied.
+
+**Practical example:** A successful test alone is not enough if the requirement has other unfinished tasks.
 
 ### Theory — points to remember
 
@@ -674,7 +740,7 @@ bash operations.sh finish 31
 
 Verify Done in the taskboard and board. Parent state may require manual update. Optional: configure team backlog automation rules where supported and test on disposable items.
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -684,6 +750,12 @@ bash operations.sh show 31
 ```
 
 ## 12. Query and filter work
+
+### In simple words
+
+A query is a saved question about your work, such as which Issues are still open.
+
+**Practical example:** Run a query, inspect the results and save it so you do not need to enter the same filters every day.
 
 ### Theory — points to remember
 
@@ -730,7 +802,7 @@ az boards query --org "$ORG" --project "$PROJECT" --wiql "SELECT [System.Id], [S
 
 If the macro is not resolved in CLI, substitute the actual project name as shown in the main query example.
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -740,6 +812,12 @@ bash operations.sh open
 ```
 
 ## 13. Dashboards and delivery plans
+
+### In simple words
+
+A dashboard is a summary screen for the team. A delivery plan is a calendar-like view of scheduled work.
+
+**Practical example:** Use them to spot unfinished work and discuss progress, not as a replacement for checking the actual work items.
 
 ### Theory — points to remember
 
@@ -762,7 +840,7 @@ bash operations.sh open
 
 Boards → Delivery Plans → New plan → select team backlog and inspect scheduled work. Add a Predecessor link between two Issues to demonstrate dependency tracking.
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 These commands verify underlying work item data; verify widgets and delivery plans in the portal.
 
@@ -772,6 +850,12 @@ bash lab.sh query
 ```
 
 ## 14. Command reference
+
+### In simple words
+
+Use the command reference like a dictionary: find the operation you need rather than running every command.
+
+**Practical example:** Commands that list or show items are read-only. Create, update and delete change real resources.
 
 ### Theory — points to remember
 
@@ -801,7 +885,7 @@ Use this section as a reference, not as a script to execute from top to bottom. 
 
 Start/finish helpers support Basic and Agile; use portal for other process-specific states.
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -811,6 +895,12 @@ bash operations.sh help
 ```
 
 ## 15. Troubleshooting
+
+### In simple words
+
+If a command fails, read the error and check the project, login and ID before trying again.
+
+**Practical example:** If an Epic was created but an Issue failed, fix the Issue step instead of creating another Epic.
 
 ### Theory — points to remember
 
@@ -834,7 +924,7 @@ bash operations.sh show 25
 bash operations.sh show 26
 ```
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -844,6 +934,12 @@ bash -n operations.sh
 ```
 
 ## 16. Final verification
+
+### In simple words
+
+Before cleanup, check that the application works, the tests pass and the work items reflect the actual progress.
+
+**Practical example:** Compare the portal with CLI results and keep a record of the resources you created.
 
 ### Theory — points to remember
 
@@ -862,7 +958,7 @@ Review each outcome in the portal and compare it with the CLI output. Mark a ste
 
 **Verified:** Epic 30, Issue 31, Task 32 created by user; [CI run 50479731477](https://github.com/atulkamble/AzureBoards/actions/runs/50479731477) succeeded for commit d907b83. Remaining live Azure operations require an authenticated session. GitHub CI does not modify Azure Boards.
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
 
@@ -872,6 +968,12 @@ bash operations.sh list
 ```
 
 ## 17. Cleanup — delete only what you created
+
+### In simple words
+
+Cleanup means removing only the things you made for practice. Delete small child items before their parents.
+
+**Practical example:** Do not delete an existing shared project or repository. If you made a disposable project, delete it only after confirming it is safe.
 
 ### Theory — points to remember
 
@@ -985,7 +1087,7 @@ az boards iteration project list --org "$ORG" --project "$PROJECT" -o json
 
 Use portal deletion steps above for dashboards, plans and other resources rather than guessing IDs or deleting shared resources.
 
-### Checkpoint — commands to run after this step
+### Run these commands and check the result
 
 Run before optional project deletion; after deleting a dedicated project, verify its absence using the organization project list instead.
 
