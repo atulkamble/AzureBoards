@@ -64,6 +64,14 @@ flowchart LR
   B --> D[Queries and dashboards]
 ```
 
+### Checkpoint — commands to run after this step
+
+Run after installing the relevant prerequisite in Step 3; otherwise defer this check.
+
+```bash
+az version
+```
+
 ## 2. Understand the project requirement
 
 ### Theory — points to remember
@@ -100,6 +108,14 @@ flowchart TD
  G --> M[Task: Automate tests]
 ```
 
+### Checkpoint — commands to run after this step
+
+Run after installing the relevant prerequisite in Step 3; otherwise defer this check.
+
+```bash
+python3 --version
+```
+
 ## 3. Set up the environment
 
 ### Theory — points to remember
@@ -130,6 +146,14 @@ Keep a local record of every resource created during this exercise. Record the a
 | Query, dashboard, delivery plan | Names and ownership | Before work items |
 
 ### Install and authenticate
+
+Run each command in order; stop on errors. For a new dedicated project, after authentication you may create it using the following alternative to the portal (do not run both):
+
+```bash
+# Optional new project only; choose a unique name
+# az devops project create --org "$ORG" --name inventory-lab --process Basic --source-control git --visibility private
+```
+
 
 
 **Steps to follow:** Install prerequisites → clone (or update) the repository → sign in → install the extension → set organization and project → verify access. Run each command separately and stop if it fails.
@@ -181,6 +205,14 @@ az devops project list --org "$ORG" --query 'value[].name' -o table
 az devops team list --org "$ORG" --project "$PROJECT" -o table
 ```
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+az devops project show --org "$ORG" --project "$PROJECT" --query name -o tsv
+```
+
 ## 4. Verify the project process
 
 ### Theory — points to remember
@@ -200,6 +232,14 @@ bash lab.sh check
 ```
 
 Expected: Basic; Epic → Issue → Task. The script also supports standard Agile and Scrum.
+
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash lab.sh check
+```
 
 ## 5. Create and inspect the hierarchy
 
@@ -275,6 +315,15 @@ az boards work-item show --org "$ORG" --id 31 --query 'fields."System.Title"' -o
 az boards work-item relation list --org "$ORG" --id 31 -o json
 ```
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash operations.sh list
+bash operations.sh links 31
+```
+
 ## 6. Build and prioritize the backlog
 
 ### Theory — points to remember
@@ -319,6 +368,15 @@ flowchart LR
 | Validation | Reject invalid input | Stock unchanged on rejection |
 | Reporting | Generate report | Current stock displayed |
 | Testing | Automate tests | All tests pass |
+
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash operations.sh list
+bash operations.sh open
+```
 
 ## 7. Plan Sprint 1
 
@@ -377,6 +435,15 @@ az devops team list --org "$ORG" --project "$PROJECT" -o table
 | Capacity | 120 hours before leave (example) |
 | Deliverable | Inventory alert and tests |
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+az boards iteration project list --org "$ORG" --project "$PROJECT" -o json
+az boards work-item show --org "$ORG" --id 31 --query 'fields."System.IterationPath"' -o tsv
+```
+
 ## 8. Assign and start work
 
 ### Theory — points to remember
@@ -431,6 +498,14 @@ az boards work-item show --org "$ORG" --id 32 --query 'fields."System.State"' -o
 | Doing | In progress | Implement and test |
 | Done | Completed | Verify acceptance |
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash operations.sh show 32
+```
+
 ## 9. Connect GitHub and develop
 
 ### Theory — points to remember
@@ -482,6 +557,15 @@ flowchart LR
   L --> R
   R --> U
   T[Unit tests] -. Validate .-> I
+```
+
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+git status
+python3 inventory.py --stock 5 --sell 1
 ```
 
 ## 10. Test, review and merge
@@ -555,6 +639,17 @@ bash -n operations.sh
 git log -5 --oneline
 ```
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+python3 -m unittest -v
+bash -n lab.sh
+bash -n operations.sh
+git log -1 --oneline
+```
+
 ## 11. Complete work
 
 ### Theory — points to remember
@@ -578,6 +673,15 @@ bash operations.sh finish 31
 ```
 
 Verify Done in the taskboard and board. Parent state may require manual update. Optional: configure team backlog automation rules where supported and test on disposable items.
+
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash operations.sh show 32
+bash operations.sh show 31
+```
 
 ## 12. Query and filter work
 
@@ -626,6 +730,15 @@ az boards query --org "$ORG" --project "$PROJECT" --wiql "SELECT [System.Id], [S
 
 If the macro is not resolved in CLI, substitute the actual project name as shown in the main query example.
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash lab.sh query
+bash operations.sh open
+```
+
 ## 13. Dashboards and delivery plans
 
 ### Theory — points to remember
@@ -648,6 +761,15 @@ If the macro is not resolved in CLI, substitute the actual project name as shown
 | Capacity | Available team effort |
 
 Boards → Delivery Plans → New plan → select team backlog and inspect scheduled work. Add a Predecessor link between two Issues to demonstrate dependency tracking.
+
+### Checkpoint — commands to run after this step
+
+These commands verify underlying work item data; verify widgets and delivery plans in the portal.
+
+```bash
+bash operations.sh list
+bash lab.sh query
+```
 
 ## 14. Command reference
 
@@ -679,6 +801,15 @@ Use this section as a reference, not as a script to execute from top to bottom. 
 
 Start/finish helpers support Basic and Agile; use portal for other process-specific states.
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash lab.sh help
+bash operations.sh help
+```
+
 ## 15. Troubleshooting
 
 ### Theory — points to remember
@@ -703,6 +834,15 @@ bash operations.sh show 25
 bash operations.sh show 26
 ```
 
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+bash lab.sh check
+bash -n operations.sh
+```
+
 ## 16. Final verification
 
 ### Theory — points to remember
@@ -721,6 +861,15 @@ Review each outcome in the portal and compare it with the CLI output. Mark a ste
 - [ ] Save query and review dashboard.
 
 **Verified:** Epic 30, Issue 31, Task 32 created by user; [CI run 50479731477](https://github.com/atulkamble/AzureBoards/actions/runs/50479731477) succeeded for commit d907b83. Remaining live Azure operations require an authenticated session. GitHub CI does not modify Azure Boards.
+
+### Checkpoint — commands to run after this step
+
+Run from the repository directory after completing this chapter. Substitute actual IDs where necessary.
+
+```bash
+python3 -m unittest -v
+bash operations.sh list
+```
 
 ## 17. Cleanup — delete only what you created
 
@@ -835,6 +984,16 @@ az boards iteration project list --org "$ORG" --project "$PROJECT" -o json
 ```
 
 Use portal deletion steps above for dashboards, plans and other resources rather than guessing IDs or deleting shared resources.
+
+### Checkpoint — commands to run after this step
+
+Run before optional project deletion; after deleting a dedicated project, verify its absence using the organization project list instead.
+
+```bash
+bash operations.sh list
+git branch --list
+az boards iteration project list --org "$ORG" --project "$PROJECT" -o json
+```
 
 ## References
 
