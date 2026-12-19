@@ -12,6 +12,12 @@ For each lesson, read the definition, follow the portal or CLI instructions, and
 
 ## 1. Understand Azure Boards
 
+### Theory — points to remember
+
+- Azure Boards supports Agile project planning and work tracking; it does not build or deploy applications.
+- Azure Boards, Repos, Pipelines, Test Plans and Artifacts are separate Azure DevOps services.
+- Basic, Agile and Scrum define different work item types and workflows.
+
 **Steps to follow:** Open the project, select Boards, then inspect Work Items, Boards, Backlogs, Sprints and Queries. Identify the difference between a requirement, a task and a sprint before creating anything.
 
 Azure Boards is the Azure DevOps service for planning and tracking work throughout software delivery.
@@ -47,6 +53,12 @@ flowchart LR
 
 ## 2. Understand the project requirement
 
+### Theory — points to remember
+
+- Functional requirements describe what the application must do.
+- Acceptance criteria define measurable conditions for accepting work.
+- A requirement should be broken into small, testable tasks.
+
 **Steps to follow:** Identify the business goal, list the six requirements, split each into implementation tasks, and write measurable acceptance criteria. Use the table below to verify the stock-alert boundary.
 
 Build an inventory application that adds stock, records sales, rejects invalid quantities, reports inventory and flags low stock below five units.
@@ -76,6 +88,12 @@ flowchart TD
 ```
 
 ## 3. Set up the environment
+
+### Theory — points to remember
+
+- An organization contains projects; a project contains teams and development resources.
+- Azure CLI is a command-line interface; the azure-devops extension adds Azure DevOps commands.
+- Authentication verifies identity; authorization determines permitted actions.
 
 ### Create or select an Azure DevOps project
 
@@ -124,6 +142,12 @@ If Azure DevOps authentication fails, use `az devops login --org "$ORG"` with a 
 
 ## 4. Verify the project process
 
+### Theory — points to remember
+
+- Basic uses Epic, Issue and Task; Agile adds Feature and User Story; Scrum uses Product Backlog Item.
+- A process controls work item types, fields and workflow states.
+- Always verify the process before creating work items.
+
 **Steps to follow:** Open Organization settings → Process → Basic → Projects; confirm the target project. Run the commands below to independently verify the process and supported work item types. Do not change the process for this lab.
 
 A process defines available work item types and states. Basic does not contain Feature or User Story.
@@ -137,6 +161,12 @@ bash lab.sh check
 Expected: Basic; Epic → Issue → Task. The script also supports standard Agile and Scrum.
 
 ## 5. Create and inspect the hierarchy
+
+### Theory — points to remember
+
+- A work item has a unique ID, title, type, state and history.
+- Parent/Child links represent decomposition; Related links represent associations; Predecessor/Successor links represent dependencies.
+- Completing a child does not necessarily close its parent automatically.
 
 **Definition:** A work item is a record of planned or completed work. A parent-child link organizes work into a hierarchy.
 
@@ -172,6 +202,12 @@ Verify Links on Issue 31: parent Epic 30, child Task 32. Parent/Child describes 
 
 ## 6. Build and prioritize the backlog
 
+### Theory — points to remember
+
+- A product backlog is an ordered list of requirements; a sprint backlog contains selected iteration work.
+- Backlog refinement clarifies requirements, priorities and estimates.
+- Priority and effort are different: important work is not necessarily large.
+
 **Steps to follow:** Open Boards → Backlogs → Issues; inspect the existing hierarchy; create missing Issues using the seed command OR the portal; add child Tasks; drag higher-priority Issues to the top; open each Issue and enter its description and expected result. Verify the Epic relationship.
 
 A backlog orders work by priority. Open [Backlogs](https://dev.azure.com/cloudnautic/project/_backlogs), select Issues and reorder them. Expand the existing Epic only if these five Issues do not already exist:
@@ -188,6 +224,12 @@ az boards work-item update --org "$ORG" --id 31 --description "Show warning belo
 ```
 
 ## 7. Plan Sprint 1
+
+### Theory — points to remember
+
+- A sprint is a time-boxed iteration; an iteration path assigns work to a schedule.
+- Area Path classifies ownership; Iteration Path classifies scheduling.
+- Capacity measures available effort, while velocity measures completed work across sprints.
 
 **Definition:** Capacity is the available effort of team members during a sprint. Iteration Path identifies the sprint assigned to a work item.
 
@@ -210,6 +252,12 @@ az boards work-item update --org "$ORG" --id 32 --iteration "$PROJECT\\Sprint 1"
 
 ## 8. Assign and start work
 
+### Theory — points to remember
+
+- Kanban visualizes work flow; WIP limits help reduce multitasking.
+- Basic workflow states are To Do, Doing and Done.
+- Assignment identifies responsibility; tags support classification; discussion and history provide traceability.
+
 **Definition:** State represents progress; Assigned To identifies the owner; Tags classify items; Discussion records updates.
 
 **Portal steps:** Open Issue → set Assigned To to a real team member → set State to Doing → add tags → save → add a discussion comment. Repeat for its Task in Sprints → Taskboard. Check that the card appears in the correct column.
@@ -228,6 +276,12 @@ bash operations.sh comment 32 "Implementation started"
 Tags command replaces existing tags. Verify Assigned To, State, Tags and Discussion on the work item. WIP limits help teams finish work before starting more.
 
 ## 9. Connect GitHub and develop
+
+### Theory — points to remember
+
+- GitHub stores source code; Azure Boards tracks the work behind code changes.
+- A branch isolates development from main; a commit records a snapshot.
+- AB#ID references associate commits or pull requests with work items when integration is configured.
 
 **Definition:** A branch isolates changes; a commit records a change; traceability links the change to a requirement.
 
@@ -261,6 +315,12 @@ The project is an in-memory demonstration, not a persistent database or deployed
 
 ## 10. Test, review and merge
 
+### Theory — points to remember
+
+- Unit tests validate individual behaviors; CI runs automated checks on changes.
+- A pull request enables review before merging.
+- CI success does not automatically mean the business requirement is accepted or the application is deployed.
+
 **Definition:** A unit test checks a small behavior; CI automatically validates changes; a pull request proposes merging a branch.
 
 **Steps to follow:** Run the tests → make and test a real change → commit with the work item reference → push → open PR → wait for CI → review → merge. Do not merge a failing change.
@@ -288,6 +348,12 @@ flowchart LR
 
 ## 11. Complete work
 
+### Theory — points to remember
+
+- Acceptance criteria are specific to a requirement; a Definition of Done is a shared quality standard.
+- Close a Task after its work is verified; close an Issue after its acceptance criteria and required child work are complete.
+- Done is a workflow state, not deletion.
+
 **Definition:** Acceptance criteria are observable conditions that must be met before accepting a requirement.
 
 **Portal steps:** Open Sprints → Taskboard → move the verified Task to Done → open its parent Issue → verify all child work and acceptance criteria → set Issue to Done → save.
@@ -306,6 +372,12 @@ Verify Done in the taskboard and board. Parent state may require manual update. 
 
 ## 12. Query and filter work
 
+### Theory — points to remember
+
+- WIQL retrieves work items using field-based conditions.
+- Flat-list queries return matching items; tree queries can display hierarchy.
+- My Queries are personal; Shared Queries support team reporting subject to permissions.
+
 **Steps to follow:** Open Boards → Queries → New query → select Flat list → add Team Project = current project, Work Item Type = Issue, State <> Done → Run query → Save as My Queries/Open Issues. Complete a test item and rerun to confirm it is excluded.
 
 WIQL is Work Item Query Language. A query saves reusable criteria; a filter narrows a view.
@@ -320,6 +392,12 @@ az boards query --org "$ORG" --project "$PROJECT" --wiql "SELECT [System.Id], [S
 Portal: [Queries](https://dev.azure.com/cloudnautic/project/_queries) → New query → Work Item Type = Issue; State <> Done → Run → Save as Open Issues. Verify completed items disappear.
 
 ## 13. Dashboards and delivery plans
+
+### Theory — points to remember
+
+- Dashboards visualize project status using widgets and saved queries.
+- Burndown shows remaining work; velocity shows completed work per iteration.
+- Delivery Plans show scheduled work across teams and can expose dependencies.
 
 **Definition:** A dashboard displays project metrics; a delivery plan visualizes scheduled work across teams.
 
@@ -337,6 +415,11 @@ Portal: [Queries](https://dev.azure.com/cloudnautic/project/_queries) → New qu
 Boards → Delivery Plans → New plan → select team backlog and inspect scheduled work. Add a Predecessor link between two Issues to demonstrate dependency tracking.
 
 ## 14. Command reference
+
+### Theory — points to remember
+
+- Read-only commands inspect resources; create, update and delete commands change them.
+- Scripts automate repeated CLI operations but still require valid permissions.
 
 Use this section as a reference, not as a script to execute from top to bottom. Create, seed, finish and delete are state-changing operations.
 
@@ -363,6 +446,11 @@ Start/finish helpers support Basic and Agile; use portal for other process-speci
 
 ## 15. Troubleshooting
 
+### Theory — points to remember
+
+- Check identity, permissions, project, process and work item type before retrying.
+- Repeated create operations can produce duplicates; inspect existing IDs first.
+
 **Steps to follow:** Read the error → inspect the process, project and item IDs → correct the cause → retry only the failed operation. Do not recreate successful items.
 
 | Problem | Solution |
@@ -382,6 +470,11 @@ bash operations.sh show 26
 
 ## 16. Final verification
 
+### Theory — points to remember
+
+- Verification compares actual outcomes against expected results.
+- Traceability connects requirements, implementation, tests and delivery status.
+
 Review each outcome in the portal and compare it with the CLI output. Mark a step complete only after verifying it.
 
 - [ ] Understand process, hierarchy, backlog and sprint.
@@ -395,6 +488,12 @@ Review each outcome in the portal and compare it with the CLI output. Mark a ste
 **Verified:** Epic 30, Issue 31, Task 32 created by user; [CI run 50479731477](https://github.com/atulkamble/AzureBoards/actions/runs/50479731477) succeeded for commit d907b83. Remaining live Azure operations require an authenticated session. GitHub CI does not modify Azure Boards.
 
 ## 17. Cleanup — delete only what you created
+
+### Theory — points to remember
+
+- Delete temporary resources in dependency order: child work before parent work.
+- Closing work preserves its history; deleting work removes it from active views.
+- Remove only lab-owned resources; preserve shared projects, repositories and settings.
 
 **Definition:** Cleanup removes temporary lab resources after verification. Deleting shared resources can affect other users. Do not delete the source repository, existing organization, shared project, unrelated work items or pre-existing connections.
 
