@@ -77,6 +77,30 @@ flowchart TD
 
 ## 3. Set up the environment
 
+### Create or select an Azure DevOps project
+
+1. Sign in at https://dev.azure.com/ and create an organization if you do not already have one.
+2. Select New project → enter a unique name (for example, inventory-lab) → Private → Advanced → Git → Basic → Create.
+3. Open Project settings → Overview and verify the process is Basic.
+4. For the existing cloudnautic/project lab, skip project creation. Never delete a shared project.
+5. Record the organization, project, whether you created it, and the team name. Set ORG and PROJECT below to match your chosen project.
+
+### Resource tracking
+
+Keep a local record of every resource created during this exercise. Record the actual IDs, not just the examples.
+
+| Resource | Record | Cleanup order |
+|---|---|---|
+| Organization/project | Name; new or existing | Last, only if dedicated |
+| Epic, Issues, Tasks | IDs and titles | Tasks → Issues → Epic |
+| Sprint | Iteration path | After work items |
+| GitHub connection | Repository and connection | After reviewing linked work |
+| Branch and PR | Branch name and PR number | After review |
+| Query, dashboard, delivery plan | Names and ownership | Before work items |
+
+### Install and authenticate
+
+
 **Steps to follow:** Install prerequisites → clone (or update) the repository → sign in → install the extension → set organization and project → verify access. Run each command separately and stop if it fails.
 
 Install Git, Python 3 and [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-macos). Use an account with work item read/write permissions.
@@ -337,7 +361,7 @@ Use this section as a reference, not as a script to execute from top to bottom. 
 
 Start/finish helpers support Basic and Agile; use portal for other process-specific states.
 
-## 15. Troubleshooting and optional cleanup
+## 15. Troubleshooting
 
 **Steps to follow:** Read the error → inspect the process, project and item IDs → correct the cause → retry only the failed operation. Do not recreate successful items.
 
@@ -356,8 +380,6 @@ bash operations.sh show 25
 bash operations.sh show 26
 ```
 
-IDs 25 and 26 were partial Epics from earlier failed runs. Only after verifying they are unused and disposable, optionally run `bash operations.sh delete 25` and `bash operations.sh delete 26`. Never delete the working hierarchy merely to repeat the lab.
-
 ## 16. Final verification
 
 Review each outcome in the portal and compare it with the CLI output. Mark a step complete only after verifying it.
@@ -371,6 +393,74 @@ Review each outcome in the portal and compare it with the CLI output. Mark a ste
 - [ ] Save query and review dashboard.
 
 **Verified:** Epic 30, Issue 31, Task 32 created by user; [CI run 50479731477](https://github.com/atulkamble/AzureBoards/actions/runs/50479731477) succeeded for commit d907b83. Remaining live Azure operations require an authenticated session. GitHub CI does not modify Azure Boards.
+
+## 17. Cleanup — delete only what you created
+
+**Definition:** Cleanup removes temporary lab resources after verification. Deleting shared resources can affect other users. Do not delete the source repository, existing organization, shared project, unrelated work items or pre-existing connections.
+
+### Step 1 — Record results before deletion
+
+```bash
+bash operations.sh list
+bash operations.sh show 30
+bash operations.sh links 31
+```
+
+Save the actual IDs of all lab-created items. IDs 30/31/32 are the original lab examples; the seed command prints additional IDs. IDs 25/26 are earlier partial Epics and are not part of a new learner's lab.
+
+### Step 2 — Remove lab reports and planning views
+
+1. Boards → Delivery Plans → open the lab plan → menu → Delete.
+2. Overview → Dashboards → manage dashboards → delete only Inventory Progress if created for this lab.
+3. Boards → Queries → locate Open Issues → menu → Delete.
+4. Remove only lab-specific automation rules or settings that you added; restore previous settings if you changed them.
+
+### Step 3 — Close development work
+
+Review the PR and merge or close it as appropriate. Delete the temporary feature branch only after preserving any needed changes.
+
+```bash
+git switch main
+git pull origin main
+# After merge, if this branch still exists locally:
+git branch -d feature/inventory-31
+# If the remote branch still exists and is no longer needed:
+git push origin --delete feature/inventory-31
+```
+
+Do not delete main or the repository. If the GitHub connection was created solely for this lab, remove it in Project settings → GitHub connections after verifying no other work relies on it.
+
+### Step 4 — Delete work items (children first)
+
+In Boards → Work Items, open each recorded Task → menu → Delete. Repeat for Issues, then the Epic. Verify title, project and links before each deletion. For the original hierarchy only, if you explicitly intend to remove it:
+
+```bash
+bash operations.sh show 32
+bash operations.sh delete 32
+bash operations.sh show 31
+bash operations.sh delete 31
+bash operations.sh show 30
+bash operations.sh delete 30
+```
+
+If seed was used, delete **all five additional Tasks and then their five Issues before deleting Epic 30**. Use their actual IDs and repeat show/delete for each. Do not use a bulk query to delete everything. The CLI helper checks the project and requests confirmation. Deleted items normally enter the recycle bin; permanent destruction is not required.
+
+### Step 5 — Remove the lab sprint
+
+Project settings → Team configuration → Iterations → remove the lab sprint from the team. Project configuration → Iterations → delete the lab iteration only if you created it and no other work uses it. Check for remaining work items assigned to that path before deletion.
+
+### Step 6 — Verify cleanup
+
+```bash
+bash operations.sh list
+bash operations.sh open
+```
+
+Confirm recorded lab IDs are absent from active work items. Other project work may remain. Inspect Boards → Work Items → Recycle Bin if needed.
+
+### Step 7 — Optional dedicated project deletion
+
+Only if you created a separate disposable project specifically for this exercise: Organization settings → Projects → select that project → Delete → confirm its name. This removes the project and its resources; do not do this to cloudnautic/project or an existing organization. No organization deletion is required.
 
 ## References
 
