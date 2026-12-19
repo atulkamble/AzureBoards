@@ -201,3 +201,92 @@ flowchart LR
 ## Microsoft Learn
 
 [Azure Boards documentation](https://learn.microsoft.com/en-us/azure/devops/boards/) · [Work items & processes](https://learn.microsoft.com/en-us/azure/devops/boards/work-items/about-work-items) · [Azure DevOps CLI](https://learn.microsoft.com/en-us/azure/devops/cli/) · [Work item CLI](https://learn.microsoft.com/en-us/cli/azure/boards/work-item) · [Work item links](https://learn.microsoft.com/en-us/cli/azure/boards/work-item/relation)
+
+## 9. Complete inventory application and operations lab
+
+Use your existing Basic hierarchy (Epic 30, Issue 31, Task 32) rather than running create again. IDs are examples from the original lab; substitute your own. The application is an in-memory Python demonstration, not a deployed service.
+
+```bash
+git pull origin main
+export ORG=https://dev.azure.com/cloudnautic
+export PROJECT=project
+bash lab.sh check
+bash operations.sh help
+bash operations.sh list
+bash operations.sh open
+bash operations.sh show 31
+bash operations.sh links 31
+bash lab.sh query
+```
+
+### Expand the backlog (run once)
+
+```bash
+bash operations.sh seed 30
+bash operations.sh list
+```
+
+This creates five Issues and five child Tasks under existing Epic 30: restocking, sales, validation, reporting and automated tests. Record the printed IDs. No deduplication or rollback is provided.
+
+### Work item operations
+
+| Operation | Command |
+| --- | --- |
+| List all | `bash operations.sh list` |
+| List unfinished | `bash operations.sh open` |
+| Inspect | `bash operations.sh show 31` |
+| Inspect links | `bash operations.sh links 31` |
+| Start | `bash operations.sh start 32` |
+| Finish | `bash operations.sh finish 32` |
+| Assign | `bash operations.sh assign 32 YOUR_EMAIL` |
+| Set tags (replaces existing tags) | `bash operations.sh tag 32 'Inventory; Lab'` |
+| Comment | `bash operations.sh comment 32 'Implementation and tests completed'` |
+| Delete unwanted item (interactive confirmation) | `bash operations.sh delete ID` |
+
+Basic states: To Do, Doing, Done. Use the actual ID and verify the item before editing. The start/finish helpers support Basic and Agile only.
+
+### Implement and test
+
+```bash
+python3 inventory.py --stock 5 --sell 1
+python3 -m unittest -v
+bash -n lab.sh
+bash -n operations.sh
+```
+
+Expected demo: SKU-001, quantity 4, low_stock true. Six tests cover restock, sale, threshold, oversell, invalid quantity and report. GitHub Actions runs tests on pushes and pull requests.
+
+### Perform the work in Azure Boards
+
+1. Open Boards → Work Items; inspect Epic 30 and its children.
+2. Open Boards → Backlogs → Issues; prioritize the backlog, set descriptions and acceptance criteria (4 units warns, 5 does not).
+3. Open Boards → Boards; move Issue 31 from To Do to Doing.
+4. Open Project settings → Iterations; configure a sprint, then assign it to the team. Set Issue 31 and Task 32 to the sprint using Iteration Path.
+5. Open Boards → Sprints → Taskboard; assign Task 32 and move it to Doing.
+6. Connect GitHub under Project settings → GitHub connections (administrator permission required). Create a branch, edit code, test and commit with the actual Azure Boards ID:
+
+```bash
+git switch -c feature/inventory-31
+# Make a real code or documentation change before committing.
+python3 -m unittest -v
+git add inventory.py test_inventory.py
+git commit -m "Implement inventory improvements AB#31"
+git push -u origin feature/inventory-31
+```
+
+7. Open a GitHub pull request into main, include AB#31 in the description, inspect CI checks, review and merge when successful.
+8. Verify the GitHub link in the Azure Boards item. Move Task 32 and then Issue 31 to Done after acceptance criteria pass.
+9. Save an Issues query, add a query chart/dashboard and review sprint progress. Use Delivery Plans for cross-team dependencies.
+10. Optionally configure team backlog automation rules where supported; verify parent state changes from the taskboard rather than assuming automatic closure.
+
+### Empty query output
+
+The updated lab query projects nested fields into flat table columns and uses an explicit project name instead of relying on @Project resolution. If still empty, run:
+
+```bash
+bash operations.sh list
+az boards work-item show --org "$ORG" --id 31 -o json
+bash -x lab.sh query
+```
+
+No live Azure Boards mutations are performed by GitHub CI. Run the commands locally using your authorized Azure CLI session.
