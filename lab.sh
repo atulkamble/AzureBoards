@@ -1,37 +1,91 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 ORG="${ORG:-https://dev.azure.com/cloudnautic}"
 PROJECT="${PROJECT:-project}"
 base=(--org "$ORG" --project "$PROJECT" --detect false)
+dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-case "${1:-}" in
+usage() {
+  cat <<'HELP'
+Usage: ./lab.sh check|create|query|help
+  check   Verify project process and available work item types (read-only)
+  create  Create a linked stock-alert hierarchy (creates real work items)
+  query   List active Issues (Basic), User Stories (Agile) or PBIs (Scrum)
+  help    Show this help
+
+Optional: ORG=https://dev.azure.com/myorg PROJECT=myproject ./lab.sh check
+NOTE: Each create run creates new work items. It does not reuse previous IDs.
+HELP
+}
+
+command -v az >/dev/null || { echo "ERROR: Install Azure CLI first." >&2; exit 1; }
+if [[ "${1:-help}" == help || "${1:-}" == --help || -z "${1:-}" ]]; then usage; exit 0; fi
+
+process=$(az devops project show "${base[@]}" --query capabilities.processTemplate.templateName -o tsv) || {
+  echo "ERROR: Cannot access $ORG / $PROJECT. Check login, organization, project and permissions." >&2
+  exit 1
+}
+case "$process" in
+  Basic) types=(Epic Issue Task); backlog=Issue ;;
+  Agile) types=(Epic Feature "User Story" Task); backlog="User Story" ;;
+  Scrum) types=(Epic Feature "Product Backlog Item" Task); backlog="Product Backlog Item" ;;
+  *)
+    echo "ERROR: Unsupported process '$process'. This lab supports Basic, Agile and Scrum." >&2
+    exit 1 ;;
+esac
+
+available=$(az devops invoke --org "$ORG" --area wit --resource workitemtypes   --route-parameters "project=$PROJECT" --api-version 7.1   --query "value[].name" -o tsv) || { echo "ERROR: Cannot list work item types." >&2; exit 1; }
+for kind in "${types[@]}"; do
+  if ! grep -Fxq "$kind" <<< "$available"; then
+    echo "ERROR: '$kind' is unavailable in '$PROJECT' ($process) or access is denied." >&2
+    exit 1
+  fi
+done
+
+create_item() {
+  local kind=$1 title=$2 id
+  shift 2
+  id=$(az boards work-item create "${base[@]}" --type "$kind" --title "$title" "$@" --query id -o tsv)
+  [[ "$id" =~ ^[0-9]+$ ]] || { echo "ERROR: No valid ID returned for $kind." >&2; return 1; }
+  echo "$kind #$id — $title" >&2
+  printf '%s\n' "$id"
+}
+link_parent() {
+  az boards work-item relation add --org "$ORG" --detect false --id "$1"     --relation-type parent --target-id "$2" -o none
+}
+case "$1" in
+  check)
+    echo "Organization: $ORG"
+    echo "Project: $PROJECT"
+    echo "Process: $process"
+    printf 'Hierarchy: '; printf '%s -> ' "${types[@]:0:${#types[@]}-1}"; echo "${types[-1]}"
+    echo "All required work item types are available."
+    ;;
   query)
-    dir=$(cd "$(dirname "$0")" && pwd)
-    az boards query "${base[@]}" --wiql "$(cat "$dir/open-stories.wiql")" -o table
+    # The WIQL template uses @Project to restrict results to the selected project.
+    wiql=$(cat "$dir/open-stories.wiql")
+    wiql="${wiql//__BACKLOG_TYPE__/$backlog}"
+    az boards query "${base[@]}" --wiql "$wiql" -o table
     ;;
   create)
-    create_item() {
-      local kind=$1 title=$2 id
-      shift 2
-      id=$(az boards work-item create "${base[@]}" --type "$kind" --title "$title" "$@" --query id -o tsv) || return 1
-      [[ $id =~ ^[0-9]+$ ]] || return 1
-      echo "$kind #$id  $title" >&2
-      echo "$id"
-    }
-    link_parent() {
-      az boards work-item relation add --org "$ORG" --detect false --id "$1" \
-        --relation-type parent --target-id "$2" -o none
-    }
+    echo "Creating $process hierarchy in $ORG / $PROJECT" >&2
+    echo "WARNING: Every run creates NEW work items. Previous IDs 25/26 are not reused." >&2
     epic=$(create_item Epic "Inventory management")
-    feature=$(create_item Feature "Stock alerts")
-    link_parent "$feature" "$epic"
-    story=$(create_item "User Story" "Flag stock below 5 units" \
-      --description "As a storekeeper, I want low-stock warnings so I can reorder in time." \
-      --fields "Microsoft.VSTS.Scheduling.StoryPoints=3" \
-      "Microsoft.VSTS.Common.AcceptanceCriteria=Show Low stock at 4 units. Hide it at 5.")
-    link_parent "$story" "$feature"
-    task=$(create_item Task "Implement the stock badge" --fields "Microsoft.VSTS.Scheduling.RemainingWork=2")
-    link_parent "$task" "$story"
+    if [[ "$process" == Basic ]]; then
+      issue=$(create_item Issue "Flag stock below 5 units"         --description "As a storekeeper, I want a warning below five units. Accept: display at four, hide at five.")
+      link_parent "$issue" "$epic"
+      task=$(create_item Task "Implement the stock badge")
+      link_parent "$task" "$issue"
+    else
+      feature=$(create_item Feature "Stock alerts")
+      link_parent "$feature" "$epic"
+      story=$(create_item "$backlog" "Flag stock below 5 units"         --description "As a storekeeper, I want low-stock warnings so I can reorder in time.")
+      link_parent "$story" "$feature"
+      task=$(create_item Task "Implement the stock badge")
+      link_parent "$task" "$story"
+    fi
+    echo "Created hierarchy successfully. Run ./lab.sh query to view active backlog items."
     ;;
-  *) echo "Usage: bash lab.sh create|query" >&2; exit 2 ;;
+  *) usage >&2; exit 2 ;;
 esac
