@@ -166,6 +166,21 @@ flowchart TD
   I -. Schedule .-> B
 ```
 
+### Setup command reference
+
+| Command | Purpose |
+|---|---|
+| `brew install azure-cli` | Install Azure CLI on macOS if Homebrew is installed |
+| `az login` | Authenticate |
+| `az extension add --name azure-devops --upgrade` | Install or update extension |
+| `az devops configure --defaults organization="$ORG" project="$PROJECT"` | Set CLI defaults |
+
+```bash
+az devops configure --defaults organization="$ORG" project="$PROJECT"
+az devops project list --org "$ORG" --query 'value[].name' -o table
+az devops team list --org "$ORG" --project "$PROJECT" -o table
+```
+
 ## 4. Verify the project process
 
 ### Theory — points to remember
@@ -244,6 +259,22 @@ sequenceDiagram
   Boards-->>User: Verified hierarchy
 ```
 
+### Work item fields and links
+
+| Field / link | Purpose | Example |
+|---|---|---|
+| Title | Short description | Flag low stock |
+| Description | Requirement details | Warn below five units |
+| Assigned To | Responsible person | Team member |
+| State | Progress | Doing |
+| Parent | Higher-level item | Epic 30 |
+| Related | Non-hierarchical association | Related Issue |
+
+```bash
+az boards work-item show --org "$ORG" --id 31 --query 'fields."System.Title"' -o tsv
+az boards work-item relation list --org "$ORG" --id 31 -o json
+```
+
 ## 6. Build and prioritize the backlog
 
 ### Theory — points to remember
@@ -277,6 +308,17 @@ flowchart LR
   D --> E[Prioritize]
   E --> F[Ready for sprint]
 ```
+
+### Backlog planning table
+
+| Requirement | Child task | Acceptance check |
+|---|---|---|
+| Low stock | Implement alert | 4 warns; 5 does not |
+| Restock | Add inventory | Quantity increases |
+| Sales | Record sale | Quantity decreases |
+| Validation | Reject invalid input | Stock unchanged on rejection |
+| Reporting | Generate report | Current stock displayed |
+| Testing | Automate tests | All tests pass |
 
 ## 7. Plan Sprint 1
 
@@ -317,6 +359,24 @@ flowchart TD
   F --> G[Daily progress review]
 ```
 
+### Iteration commands
+
+Use these read-only commands to inspect scheduling before assigning work.
+
+```bash
+az boards iteration project list --org "$ORG" --project "$PROJECT" -o json
+az devops team list --org "$ORG" --project "$PROJECT" -o table
+# Optional: substitute actual team name
+# az boards iteration team list --org "$ORG" --project "$PROJECT" --team "project Team" -o table
+```
+
+| Planning field | Example |
+|---|---|
+| Sprint | Sprint 1 |
+| Duration | Two weeks |
+| Capacity | 120 hours before leave (example) |
+| Deliverable | Inventory alert and tests |
+
 ## 8. Assign and start work
 
 ### Theory — points to remember
@@ -352,6 +412,24 @@ stateDiagram-v2
   Doing --> ToDo: Return to backlog
   Done --> Doing: Reopen if needed
 ```
+
+### Direct CLI operations (existing Basic lab)
+
+Verify IDs before modifying. Replace the example assignee with a real team member.
+
+```bash
+az boards work-item update --org "$ORG" --id 32 --state Doing
+az boards work-item update --org "$ORG" --id 32 --fields "System.Tags=Inventory; Lab"
+az boards work-item update --org "$ORG" --id 32 --discussion "Development started"
+# az boards work-item update --org "$ORG" --id 32 --assigned-to YOUR_EMAIL
+az boards work-item show --org "$ORG" --id 32 --query 'fields."System.State"' -o tsv
+```
+
+| State | Meaning | Next action |
+|---|---|---|
+| To Do | Planned | Assign and start |
+| Doing | In progress | Implement and test |
+| Done | Completed | Verify acceptance |
 
 ## 9. Connect GitHub and develop
 
@@ -457,6 +535,26 @@ sequenceDiagram
   Dev->>B: Complete Task and Issue
 ```
 
+### Test and Git command reference
+
+| Command | Purpose |
+|---|---|
+| `git status` | Inspect changed files |
+| `git diff` | Review unstaged changes |
+| `python3 -m unittest -v` | Run all unit tests |
+| `bash -n lab.sh` | Validate shell syntax |
+| `bash -n operations.sh` | Validate operations script syntax |
+| `git log -5 --oneline` | Review recent commits |
+
+```bash
+git status
+git diff
+python3 -m unittest -v
+bash -n lab.sh
+bash -n operations.sh
+git log -5 --oneline
+```
+
 ## 11. Complete work
 
 ### Theory — points to remember
@@ -512,6 +610,21 @@ flowchart LR
   S --> D[Dashboard query widget]
   D --> U[Team review]
 ```
+
+### Common query filters
+
+| Requirement | WIQL condition |
+|---|---|
+| Issues only | `[System.WorkItemType] = 'Issue'` |
+| Active Basic work | `[System.State] IN ('To Do','Doing')` |
+| Completed work | `[System.State] = 'Done'` |
+| Tasks only | `[System.WorkItemType] = 'Task'` |
+
+```bash
+az boards query --org "$ORG" --project "$PROJECT" --wiql "SELECT [System.Id], [System.Title], [System.State] FROM WorkItems WHERE [System.TeamProject] = @Project AND [System.State] = 'Done'" -o json
+```
+
+If the macro is not resolved in CLI, substitute the actual project name as shown in the main query example.
 
 ## 13. Dashboards and delivery plans
 
@@ -701,6 +814,27 @@ flowchart TD
   K --> M[End]
   L --> M[End]
 ```
+
+### Cleanup verification table
+
+| Resource | Verification after removal |
+|---|---|
+| Work items | Recorded IDs absent from active lists |
+| Iteration | No lab iteration in project configuration |
+| Query | Saved lab query absent |
+| Dashboard | Lab dashboard absent |
+| Delivery plan | Lab plan absent |
+| Git branch | No temporary branch in local/remote lists |
+| GitHub connection | Lab-only connection absent |
+
+```bash
+git branch --list
+git ls-remote --heads origin
+bash operations.sh list
+az boards iteration project list --org "$ORG" --project "$PROJECT" -o json
+```
+
+Use portal deletion steps above for dashboards, plans and other resources rather than guessing IDs or deleting shared resources.
 
 ## References
 
