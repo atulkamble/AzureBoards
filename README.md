@@ -51,6 +51,19 @@ flowchart LR
  F --> G[Dashboard and review]
 ```
 
+### Azure DevOps service architecture
+
+```mermaid
+flowchart LR
+  U[Development team] --> B[Azure Boards: planning]
+  U --> R[GitHub or Azure Repos: code]
+  R --> P[GitHub Actions or Azure Pipelines: CI]
+  B -. Work item references .-> R
+  P --> T[Test results]
+  T --> U
+  B --> D[Queries and dashboards]
+```
+
 ## 2. Understand the project requirement
 
 ### Theory — points to remember
@@ -140,6 +153,19 @@ az devops project show --org "$ORG" --project "$PROJECT" --query name -o tsv
 
 If Azure DevOps authentication fails, use `az devops login --org "$ORG"` with a securely supplied PAT (Work Items read/write and sufficient project read access). Never commit credentials.
 
+### Organization and project structure
+
+```mermaid
+flowchart TD
+  O[Azure DevOps organization] --> P[Basic project]
+  P --> T[Team]
+  P --> A[Area paths]
+  P --> I[Iteration paths]
+  T --> B[Team backlog and board]
+  A -. Scope .-> B
+  I -. Schedule .-> B
+```
+
 ## 4. Verify the project process
 
 ### Theory — points to remember
@@ -200,6 +226,24 @@ az boards work-item relation add --org "$ORG" --id "$TASK" --relation-type paren
 
 Verify Links on Issue 31: parent Epic 30, child Task 32. Parent/Child describes scope; Predecessor/Successor describes dependencies.
 
+### Work item creation sequence
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant CLI as Portal or Azure CLI
+  participant Boards as Azure Boards
+  User->>CLI: Create Epic
+  CLI->>Boards: Save Epic
+  Boards-->>CLI: Epic ID
+  User->>CLI: Create Issue and Task
+  CLI->>Boards: Save items and parent links
+  Boards-->>CLI: Issue and Task IDs
+  User->>CLI: Inspect links
+  CLI->>Boards: Read work item relationships
+  Boards-->>User: Verified hierarchy
+```
+
 ## 6. Build and prioritize the backlog
 
 ### Theory — points to remember
@@ -221,6 +265,17 @@ Creates five Issues and five Tasks. Record IDs; run once. Set descriptions and a
 
 ```bash
 az boards work-item update --org "$ORG" --id 31 --description "Show warning below five units; hide at five."
+```
+
+### Backlog refinement flow
+
+```mermaid
+flowchart LR
+  A[Business requirement] --> B[Create Issue]
+  B --> C[Acceptance criteria]
+  C --> D[Split into Tasks]
+  D --> E[Prioritize]
+  E --> F[Ready for sprint]
 ```
 
 ## 7. Plan Sprint 1
@@ -250,6 +305,18 @@ az boards work-item update --org "$ORG" --id 31 --iteration "$PROJECT\\Sprint 1"
 az boards work-item update --org "$ORG" --id 32 --iteration "$PROJECT\\Sprint 1"
 ```
 
+### Sprint planning flow
+
+```mermaid
+flowchart TD
+  A[Prioritized backlog] --> B[Create iteration]
+  B --> C[Select iteration for team]
+  C --> D[Check capacity]
+  D --> E[Assign Issues and Tasks to sprint]
+  E --> F[Sprint taskboard]
+  F --> G[Daily progress review]
+```
+
 ## 8. Assign and start work
 
 ### Theory — points to remember
@@ -274,6 +341,17 @@ bash operations.sh comment 32 "Implementation started"
 ```
 
 Tags command replaces existing tags. Verify Assigned To, State, Tags and Discussion on the work item. WIP limits help teams finish work before starting more.
+
+### Basic work item state flow
+
+```mermaid
+stateDiagram-v2
+  [*] --> ToDo
+  ToDo --> Doing: Start work
+  Doing --> Done: Verify completion
+  Doing --> ToDo: Return to backlog
+  Done --> Doing: Reopen if needed
+```
 
 ## 9. Connect GitHub and develop
 
@@ -313,6 +391,21 @@ python3 inventory.py --stock 5 --sell 1
 
 The project is an in-memory demonstration, not a persistent database or deployed web application.
 
+### Inventory application architecture
+
+```mermaid
+flowchart LR
+  U[User] --> C[Python CLI]
+  C --> V[Validate inputs]
+  V --> I[Inventory class]
+  I --> S[In-memory stock dictionary]
+  I --> L[Low-stock rule: below 5]
+  S --> R[JSON report]
+  L --> R
+  R --> U
+  T[Unit tests] -. Validate .-> I
+```
+
 ## 10. Test, review and merge
 
 ### Theory — points to remember
@@ -344,6 +437,24 @@ flowchart LR
  C --> D[PR review]
  D --> E[Merge]
  E --> F[Verify linked work item]
+```
+
+### Development and CI sequence
+
+```mermaid
+sequenceDiagram
+  actor Dev as Developer
+  participant B as Azure Boards
+  participant G as GitHub
+  participant CI as GitHub Actions
+  Dev->>B: Start assigned Task
+  Dev->>G: Push branch with AB reference
+  G->>CI: Trigger checks
+  CI-->>G: Test results
+  Dev->>G: Open and review PR
+  Dev->>G: Merge after checks pass
+  Dev->>B: Verify link and acceptance
+  Dev->>B: Complete Task and Issue
 ```
 
 ## 11. Complete work
@@ -390,6 +501,17 @@ az boards query --org "$ORG" --project "$PROJECT" --wiql "SELECT [System.Id], [S
 ```
 
 Portal: [Queries](https://dev.azure.com/cloudnautic/project/_queries) → New query → Work Item Type = Issue; State <> Done → Run → Save as Open Issues. Verify completed items disappear.
+
+### Query and reporting data flow
+
+```mermaid
+flowchart LR
+  W[Work items] --> Q[WIQL conditions]
+  Q --> R[Matching items]
+  R --> S[Saved query]
+  S --> D[Dashboard query widget]
+  D --> U[Team review]
+```
 
 ## 13. Dashboards and delivery plans
 
@@ -560,6 +682,25 @@ Confirm recorded lab IDs are absent from active work items. Other project work m
 ### Step 7 — Optional dedicated project deletion
 
 Only if you created a separate disposable project specifically for this exercise: Organization settings → Projects → select that project → Delete → confirm its name. This removes the project and its resources; do not do this to cloudnautic/project or an existing organization. No organization deletion is required.
+
+### Safe cleanup sequence
+
+```mermaid
+flowchart TD
+  A[Record lab-created resources] --> B[Remove lab reports and plans]
+  B --> C[Review PR and remove temporary branch]
+  C --> D[Remove lab-only GitHub connection]
+  D --> E[Delete lab Tasks]
+  E --> F[Delete lab Issues]
+  F --> G[Delete lab Epic]
+  G --> H[Remove unused lab iteration]
+  H --> I[Verify cleanup]
+  I --> J{Dedicated disposable project?}
+  J -->|Yes, optional| K[Delete lab project]
+  J -->|No| L[Preserve existing project]
+  K --> M[End]
+  L --> M[End]
+```
 
 ## References
 
