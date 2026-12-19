@@ -4,6 +4,35 @@ Learn Azure Boards by planning, developing, testing and tracking a small Python 
 
 **Project:** [cloudnautic/project](https://dev.azure.com/cloudnautic/project) | **Process:** Basic | **Code:** Python (no external dependencies)
 
+## Quick start — scripts in execution order
+
+Run from the repository directory. Use your actual work item IDs; 30, 31 and 32 are examples from the existing project.
+
+| Phase | Command | What it does |
+|---|---|---|
+| Learn | `bash lab.sh help` | Show lab commands |
+| Learn | `bash operations.sh help` | Show management commands |
+| Check | `bash lab.sh check` | Verify project and process |
+| Create | `bash lab.sh create` | Create hierarchy once for a new lab |
+| Inspect | `bash operations.sh list` | Find actual IDs |
+| Plan | `bash operations.sh seed 30` | Expand Basic backlog once |
+| Start | `bash operations.sh start 32` | Move Task to Doing |
+| Test | `python3 -m unittest -v` | Verify application |
+| Finish | `bash operations.sh finish 32` | Complete verified Task |
+| Report | `bash lab.sh query` | List active requirements |
+| Cleanup | `bash operations.sh delete 32` | Inspect and confirm deletion of a lab Task |
+
+Before running scripts, check syntax:
+
+```bash
+bash -n lab.sh
+bash -n operations.sh
+bash lab.sh help
+bash operations.sh help
+```
+
+Do not run create or seed again if the items already exist. Delete only recorded lab items, children before parents. The delete operation requires typing DELETE.
+
 ## Learning sequence
 
 Understand → Configure → Create → Plan → Assign → Develop → Test → Complete → Monitor.
