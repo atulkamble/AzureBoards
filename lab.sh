@@ -66,7 +66,10 @@ case "$1" in
     # The WIQL template uses @Project to restrict results to the selected project.
     wiql=$(cat "$dir/open-stories.wiql")
     wiql="${wiql//__BACKLOG_TYPE__/$backlog}"
-    az boards query "${base[@]}" --wiql "$wiql" -o table
+    project_name=$(az devops project show "${base[@]}" --query name -o tsv)
+    project_name=${project_name//\'/\'\'}
+    wiql=${wiql//@Project/\'$project_name\'}
+    az boards query "${base[@]}" --wiql "$wiql" --query '[].{ID:id,Title:fields."System.Title",State:fields."System.State"}' -o table
     ;;
   create)
     echo "Creating $process hierarchy in $ORG / $PROJECT" >&2
