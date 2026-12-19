@@ -4,7 +4,15 @@ Learn Azure Boards by planning, developing, testing and tracking a small Python 
 
 **Project:** [cloudnautic/project](https://dev.azure.com/cloudnautic/project) | **Process:** Basic | **Code:** Python (no external dependencies)
 
+## Learning sequence
+
+Understand → Configure → Create → Plan → Assign → Develop → Test → Complete → Monitor.
+
+For each lesson, read the definition, follow the portal or CLI instructions, and verify the result before proceeding. Use the existing IDs 30/31/32 only in the original project; other learners must substitute their own IDs.
+
 ## 1. Understand Azure Boards
+
+**Steps to follow:** Open the project, select Boards, then inspect Work Items, Boards, Backlogs, Sprints and Queries. Identify the difference between a requirement, a task and a sprint before creating anything.
 
 Azure Boards is the Azure DevOps service for planning and tracking work throughout software delivery.
 
@@ -39,6 +47,8 @@ flowchart LR
 
 ## 2. Understand the project requirement
 
+**Steps to follow:** Identify the business goal, list the six requirements, split each into implementation tasks, and write measurable acceptance criteria. Use the table below to verify the stock-alert boundary.
+
 Build an inventory application that adds stock, records sales, rejects invalid quantities, reports inventory and flags low stock below five units.
 
 | Initial stock | Sold | Remaining | Warning |
@@ -67,6 +77,8 @@ flowchart TD
 
 ## 3. Set up the environment
 
+**Steps to follow:** Install prerequisites → clone (or update) the repository → sign in → install the extension → set organization and project → verify access. Run each command separately and stop if it fails.
+
 Install Git, Python 3 and [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-macos). Use an account with work item read/write permissions.
 
 ```bash
@@ -88,6 +100,8 @@ If Azure DevOps authentication fails, use `az devops login --org "$ORG"` with a 
 
 ## 4. Verify the project process
 
+**Steps to follow:** Open Organization settings → Process → Basic → Projects; confirm the target project. Run the commands below to independently verify the process and supported work item types. Do not change the process for this lab.
+
 A process defines available work item types and states. Basic does not contain Feature or User Story.
 
 ```bash
@@ -99,6 +113,14 @@ bash lab.sh check
 Expected: Basic; Epic → Issue → Task. The script also supports standard Agile and Scrum.
 
 ## 5. Create and inspect the hierarchy
+
+**Definition:** A work item is a record of planned or completed work. A parent-child link organizes work into a hierarchy.
+
+**Portal implementation (new lab only):**
+1. Boards → Work Items → New Work Item → Epic. Enter Inventory management and save.
+2. Open the Epic → Links → Add link → New item → Child → Issue. Enter Flag stock below 5 units and save.
+3. Open the Issue → Links → Add link → New item → Child → Task. Enter Implement stock badge and save.
+4. Open the Issue's Links tab and verify both relationships. For an existing lab, inspect the items instead of creating them.
 
 **Existing lab:** Epic 30, Issue 31 and Task 32 were successfully created. Do not recreate them. New learners only: run `bash lab.sh create` once and record the generated IDs. Each run creates new items; no automatic rollback.
 
@@ -126,6 +148,8 @@ Verify Links on Issue 31: parent Epic 30, child Task 32. Parent/Child describes 
 
 ## 6. Build and prioritize the backlog
 
+**Steps to follow:** Open Boards → Backlogs → Issues; inspect the existing hierarchy; create missing Issues using the seed command OR the portal; add child Tasks; drag higher-priority Issues to the top; open each Issue and enter its description and expected result. Verify the Epic relationship.
+
 A backlog orders work by priority. Open [Backlogs](https://dev.azure.com/cloudnautic/project/_backlogs), select Issues and reorder them. Expand the existing Epic only if these five Issues do not already exist:
 
 ```bash
@@ -140,6 +164,10 @@ az boards work-item update --org "$ORG" --id 31 --description "Show warning belo
 ```
 
 ## 7. Plan Sprint 1
+
+**Definition:** Capacity is the available effort of team members during a sprint. Iteration Path identifies the sprint assigned to a work item.
+
+**Before starting:** Ensure the team and backlog exist. Select a future sprint date range suitable for your class.
 
 A sprint is a fixed period for delivering selected backlog work.
 
@@ -158,6 +186,10 @@ az boards work-item update --org "$ORG" --id 32 --iteration "$PROJECT\\Sprint 1"
 
 ## 8. Assign and start work
 
+**Definition:** State represents progress; Assigned To identifies the owner; Tags classify items; Discussion records updates.
+
+**Portal steps:** Open Issue → set Assigned To to a real team member → set State to Doing → add tags → save → add a discussion comment. Repeat for its Task in Sprints → Taskboard. Check that the card appears in the correct column.
+
 Open [Boards](https://dev.azure.com/cloudnautic/project/_boards). Basic states are To Do, Doing, Done. Move Issue 31 to Doing and Task 32 to Doing on the sprint taskboard.
 
 ```bash
@@ -172,6 +204,10 @@ bash operations.sh comment 32 "Implementation started"
 Tags command replaces existing tags. Verify Assigned To, State, Tags and Discussion on the work item. WIP limits help teams finish work before starting more.
 
 ## 9. Connect GitHub and develop
+
+**Definition:** A branch isolates changes; a commit records a change; traceability links the change to a requirement.
+
+**Expected result:** The repository appears under GitHub connections and the local branch contains the inventory source and tests.
 
 Traceability connects requirements to commits and pull requests.
 
@@ -201,6 +237,10 @@ The project is an in-memory demonstration, not a persistent database or deployed
 
 ## 10. Test, review and merge
 
+**Definition:** A unit test checks a small behavior; CI automatically validates changes; a pull request proposes merging a branch.
+
+**Steps to follow:** Run the tests → make and test a real change → commit with the work item reference → push → open PR → wait for CI → review → merge. Do not merge a failing change.
+
 ```bash
 python3 -m unittest -v
 bash -n lab.sh
@@ -224,6 +264,10 @@ flowchart LR
 
 ## 11. Complete work
 
+**Definition:** Acceptance criteria are observable conditions that must be met before accepting a requirement.
+
+**Portal steps:** Open Sprints → Taskboard → move the verified Task to Done → open its parent Issue → verify all child work and acceptance criteria → set Issue to Done → save.
+
 Only after acceptance criteria and review pass:
 
 ```bash
@@ -238,6 +282,8 @@ Verify Done in the taskboard and board. Parent state may require manual update. 
 
 ## 12. Query and filter work
 
+**Steps to follow:** Open Boards → Queries → New query → select Flat list → add Team Project = current project, Work Item Type = Issue, State <> Done → Run query → Save as My Queries/Open Issues. Complete a test item and rerun to confirm it is excluded.
+
 WIQL is Work Item Query Language. A query saves reusable criteria; a filter narrows a view.
 
 ```bash
@@ -251,6 +297,10 @@ Portal: [Queries](https://dev.azure.com/cloudnautic/project/_queries) → New qu
 
 ## 13. Dashboards and delivery plans
 
+**Definition:** A dashboard displays project metrics; a delivery plan visualizes scheduled work across teams.
+
+**Portal steps:** Overview → Dashboards → New dashboard → name Inventory Progress → Edit → add Query Tile (select saved query) and supported sprint widgets → Save. Then Boards → Delivery Plans → New plan → select team and backlog → Save → inspect scheduled items and dependency links.
+
 [Dashboards](https://dev.azure.com/cloudnautic/project/_dashboards) → New dashboard → Edit → add query chart/tile and sprint burndown where available.
 
 | Metric | Meaning |
@@ -263,6 +313,8 @@ Portal: [Queries](https://dev.azure.com/cloudnautic/project/_queries) → New qu
 Boards → Delivery Plans → New plan → select team backlog and inspect scheduled work. Add a Predecessor link between two Issues to demonstrate dependency tracking.
 
 ## 14. Command reference
+
+Use this section as a reference, not as a script to execute from top to bottom. Create, seed, finish and delete are state-changing operations.
 
 | Operation | Command |
 |---|---|
@@ -287,6 +339,8 @@ Start/finish helpers support Basic and Agile; use portal for other process-speci
 
 ## 15. Troubleshooting and optional cleanup
 
+**Steps to follow:** Read the error → inspect the process, project and item IDs → correct the cause → retry only the failed operation. Do not recreate successful items.
+
 | Problem | Solution |
 |---|---|
 | VS402323 Feature does not exist | Basic lacks Feature; use process-aware script |
@@ -305,6 +359,8 @@ bash operations.sh show 26
 IDs 25 and 26 were partial Epics from earlier failed runs. Only after verifying they are unused and disposable, optionally run `bash operations.sh delete 25` and `bash operations.sh delete 26`. Never delete the working hierarchy merely to repeat the lab.
 
 ## 16. Final verification
+
+Review each outcome in the portal and compare it with the CLI output. Mark a step complete only after verifying it.
 
 - [ ] Understand process, hierarchy, backlog and sprint.
 - [ ] Verify work item links and prioritize backlog.
